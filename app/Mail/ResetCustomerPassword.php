@@ -12,7 +12,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * 重設密碼的連結。和訂單 Email 一樣透過 Queue 寄出：寄信服務拒收時（ADR 0009）不會讓申請頁面出錯，
- * 也就不會因為「只有已註冊的 Email 才出錯」而透露誰是會員。
+ * 也就不會因為「只有已註冊的 Email 才出錯」而透露誰是顧客。
  */
 class ResetCustomerPassword extends Mailable implements ShouldQueue
 {

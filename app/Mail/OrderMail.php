@@ -3,14 +3,12 @@
 namespace App\Mail;
 
 use App\Models\Order;
-use DateTimeInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Carbon;
 
 /**
  * 寄給訂單擁有者的 Email，一律透過 Queue 寄出。
@@ -38,13 +36,5 @@ abstract class OrderMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(view: $this->template());
-    }
-
-    /**
-     * 以店家時區顯示的時間，與網站上的 <x-shop-time> 相同格式。
-     */
-    public static function shopTime(DateTimeInterface $at): string
-    {
-        return Carbon::instance($at)->setTimezone(config('app.shop_timezone'))->format('Y/m/d H:i');
     }
 }
