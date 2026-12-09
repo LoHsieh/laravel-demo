@@ -44,6 +44,6 @@ class Customer extends Authenticatable
      */
     public function sendPasswordResetNotification($token): void
     {
-        Mail::to($this)->send(new ResetCustomerPassword($this, $token));
+        Mail::to($this)->queue(new ResetCustomerPassword($this, $token));
     }
 }

@@ -179,6 +179,7 @@
 
 - 三封：訂單成立（含付款期限）、付款成功、已出貨。全部透過 Queue 非同步寄出。
 - 寄信方式須於實作前查證 Render 免費方案是否允許 SMTP，否則改用有免費額度的寄信服務 HTTP API。
+- 查證結果：Render 免費方案封鎖 SMTP，改用 Resend 的 HTTP API。專案沒有自有網域，線上只有 Resend 帳號本人的 Email 收得到信（ADR 0009）。
 
 ### 排程與 Queue
 

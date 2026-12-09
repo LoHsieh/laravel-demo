@@ -5,12 +5,14 @@ namespace App\Ordering;
 use App\Cart\Cart;
 use App\Cart\CartItem;
 use App\Cart\ShippingFee;
+use App\Mail\OrderPlaced;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Variant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,6 +20,7 @@ use Illuminate\Validation\ValidationException;
  *
  * 在同一個資料庫交易中以 SELECT ... FOR UPDATE 鎖定並讀取各規格的庫存，全部足夠才扣除並建立訂單；
  * 任一規格不足就整筆失敗，不扣任何庫存。兩人同時買最後一包時，後拿到鎖的人會讀到已扣除的庫存而失敗。
+ * 訂單成立後寄出附有付款期限的 Email（交易提交後才放進 Queue）。
  */
 final class PlaceOrder
 {
@@ -80,6 +83,8 @@ final class PlaceOrder
             $order->items()->createMany($lines->all());
 
             $cart->clear();
+
+            Mail::queue(new OrderPlaced($order));
 
             return $order;
         });

@@ -1,10 +1,12 @@
 <?php
 
 use App\Catalog\Grind;
+use App\Mail\OrderPlaced;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Ordering\OrderStatus;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
@@ -80,6 +82,37 @@ it('places a 待付款 訂單, reserves the stock and empties the 購物車', fu
         ->and($huila->fresh()->stock)->toBe(4);
 
     $this->getJson('/cart')->assertJsonPath('count', 0);
+});
+
+it('queues an Email to the 顧客 with the 訂單 and its 付款期限 once the 訂單 is placed', function () {
+    Mail::fake();
+    $this->travelTo(now()->setDateTime(2026, 11, 13, 14, 0));
+    addToCart(beanVariant('耶加雪菲 孔加 水洗', 420, 10), 2, 'espresso');
+
+    placeOrder();
+
+    $order = $this->customer->orders()->sole();
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(OrderPlaced::class, function (OrderPlaced $mail) use ($order) {
+        // 付款期限以店家時區顯示：UTC 14:30 是台北 22:30
+        $mail->assertHasSubject("焙日訂單 {$order->number} 已成立，請於 2026/11/13 22:30 前付款")
+            ->assertSeeInHtml($order->number)
+            ->assertSeeInHtml('耶加雪菲 孔加 水洗')
+            ->assertSeeInHtml('2026/11/13 22:30')
+            ->assertSeeInHtml('NT$940')
+            ->assertSeeInHtml(route('account.orders.show', $order));
+
+        return $mail->hasTo($this->customer->email);
+    });
+});
+
+it('queues no Email when the 訂單 is not placed', function () {
+    Mail::fake();
+    addToCart(beanVariant('耶加雪菲 孔加 水洗', 420, 10), 2);
+
+    placeOrder(expectedTotal: 1);
+
+    Mail::assertNothingQueued();
 });
 
 /**

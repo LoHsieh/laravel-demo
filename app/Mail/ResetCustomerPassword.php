@@ -3,12 +3,21 @@
 namespace App\Mail;
 
 use App\Models\Customer;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
 
-class ResetCustomerPassword extends Mailable
+/**
+ * 重設密碼的連結。和訂單 Email 一樣透過 Queue 寄出：寄信服務拒收時（ADR 0009）不會讓申請頁面出錯，
+ * 也就不會因為「只有已註冊的 Email 才出錯」而透露誰是會員。
+ */
+class ResetCustomerPassword extends Mailable implements ShouldQueue
 {
+    use Queueable, SerializesModels;
+
     public readonly string $url;
 
     public function __construct(public readonly Customer $customer, string $token)

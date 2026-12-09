@@ -1,12 +1,15 @@
 <?php
 
 use App\Catalog\Grind;
+use App\Mail\OrderShipped;
 use App\Models\Admin;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Ordering\OrderStatus;
+use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
     $this->actingAs(Admin::factory()->create(), 'admin');
@@ -61,6 +64,25 @@ it('lets a 店家 ship a 已付款 訂單 and then complete it', function () {
     $this->patch("/admin/orders/{$order->number}/status", ['status' => 'completed'])
         ->assertRedirect("/admin/orders/{$order->number}");
     expect($order->fresh()->status)->toBe(OrderStatus::Completed);
+});
+
+it('queues an Email to the 顧客 when the 訂單 is 已出貨, and none when it is 已完成', function () {
+    Mail::fake();
+    $customer = Customer::factory()->create(['email' => 'mei@example.com']);
+    $order = Order::factory()->for($customer)->create(['status' => OrderStatus::Paid]);
+
+    $this->patch("/admin/orders/{$order->number}/status", ['status' => 'shipped']);
+
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(OrderShipped::class, function (OrderShipped $mail) use ($order) {
+        $mail->assertHasSubject("焙日訂單 {$order->number} 已出貨")->assertSeeInHtml($order->number);
+
+        return $mail->hasTo('mei@example.com') && $mail->order->is($order);
+    });
+
+    $this->patch("/admin/orders/{$order->number}/status", ['status' => 'completed']);
+
+    Mail::assertQueuedCount(1);
 });
 
 it('rejects moving a 訂單 to a 狀態 that is not its legal next one', function (OrderStatus $from, string $to) {

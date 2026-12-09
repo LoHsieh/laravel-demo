@@ -2,18 +2,20 @@
 
 namespace App\Ordering;
 
+use App\Mail\OrderPaid;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Payment\InvalidPaymentNotification;
 use App\Payment\PaymentNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * 依付款通知記錄付款結果。付款結果以付款通知為準，顧客導回網站時帶的參數不改變訂單。
  *
  * - 同一筆通知重複送達（金流服務的交易編號已處理過，或這次付款嘗試已有結果）時不再處理。
- * - 付款成功且訂單待付款、付款時間在付款期限前 → 已付款。
+ * - 付款成功且訂單待付款、付款時間在付款期限前 → 已付款，並寄出付款成功的 Email。
  * - 付款失敗 → 訂單維持待付款，顧客可在付款期限內重新付款。
  * - 已取消的訂單收到付款成功 → 付款異常，由店家人工處理，不會出貨。
  * - 已逾期但排程尚未處理的訂單收到付款成功 → 先照付款逾期處理（歸還庫存保留、放回購物車），再變成付款異常。
@@ -75,6 +77,8 @@ final class RecordPaymentResult
             // 以顧客實際付款的時間比對付款期限：期限前付款、但通知在期限後才（重新）送達，仍算準時
             if ($order->acceptsPayment($notification->paidAt)) {
                 $order->transitionTo(OrderStatus::Paid);
+                // 重複送達的通知在上面就已返回，每筆訂單只會寄出一次
+                Mail::queue(new OrderPaid($order));
 
                 return;
             }

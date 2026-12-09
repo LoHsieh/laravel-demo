@@ -64,6 +64,17 @@ services:
       - key: QUEUE_CONNECTION
         value: database
 
+      # Render 免費方案封鎖 SMTP，Email 透過 Resend 的 HTTP API 寄出（ADR 0009）。
+      # 沒有自有網域，只能以 onboarding@resend.dev 寄出，且只有 Resend 帳號本人的 Email 收得到。
+      - key: MAIL_MAILER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: onboarding@resend.dev
+      - key: MAIL_FROM_NAME
+        value: 焙日
+
       # 咖啡豆圖片存放在 Cloudflare R2（S3 相容），容器重啟後依然存在（ADR 0008）。
       # 上傳以 S3 API 直接寫入 R2；前台讀取經過 workers/product-images 的 Worker，AWS_URL 填 Worker 的網址。
       # 設定步驟見 workers/product-images/README.md。

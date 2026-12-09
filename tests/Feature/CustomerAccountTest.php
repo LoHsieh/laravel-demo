@@ -60,7 +60,7 @@ it('lets a 顧客 log out', function () {
     $this->assertGuest('customer');
 });
 
-it('emails a password reset link that lets the 顧客 set a new password', function () {
+it('queues an Email with a password reset link that lets the 顧客 set a new password', function () {
     Mail::fake();
     $customer = Customer::factory()->create(['email' => 'mei@example.com']);
 
@@ -70,7 +70,7 @@ it('emails a password reset link that lets the 顧客 set a new password', funct
         ->assertSessionHas('status', '如果這個 Email 已註冊，我們已寄出重設密碼的連結。');
 
     $resetUrl = null;
-    Mail::assertSent(ResetCustomerPassword::class, function (ResetCustomerPassword $mail) use ($customer, &$resetUrl) {
+    Mail::assertQueued(ResetCustomerPassword::class, function (ResetCustomerPassword $mail) use ($customer, &$resetUrl) {
         $resetUrl = $mail->url;
 
         return $mail->hasTo('mei@example.com') && $mail->customer->is($customer);
@@ -98,7 +98,7 @@ it('does not reveal whether an Email is registered when asking for a reset link'
         ->assertSessionHas('status', '如果這個 Email 已註冊，我們已寄出重設密碼的連結。')
         ->assertSessionHasNoErrors();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 });
 
 it('refuses to reset the password with an invalid token', function () {

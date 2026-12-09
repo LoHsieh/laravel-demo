@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderShipped;
 use App\Models\Order;
 use App\Ordering\InvalidOrderTransition;
 use App\Ordering\OrderStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -50,7 +52,7 @@ class OrderController extends Controller
     }
 
     /**
-     * 合法與否由 Order::transitionTo() 判斷，與前台、付款通知同一套規則。
+     * 合法與否由 Order::transitionTo() 判斷，與前台、付款通知同一套規則。改為已出貨時寄 Email 通知顧客。
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
@@ -63,6 +65,10 @@ class OrderController extends Controller
             $order->transitionTo($to);
         } catch (InvalidOrderTransition $e) {
             return redirect()->route('admin.orders.show', $order)->withErrors(['status' => $e->getMessage()]);
+        }
+
+        if ($to === OrderStatus::Shipped) {
+            Mail::queue(new OrderShipped($order));
         }
 
         return redirect()->route('admin.orders.show', $order)->with('status', "訂單狀態已更新為{$to->label()}。");

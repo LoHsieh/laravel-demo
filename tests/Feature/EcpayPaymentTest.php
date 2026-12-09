@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\OrderPaid;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -7,6 +8,7 @@ use App\Models\Product;
 use App\Models\Variant;
 use App\Ordering\OrderStatus;
 use App\Payment\Ecpay\CheckMacValue;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 
 const ECPAY_STAGE_CHECKOUT = 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5';
@@ -190,6 +192,48 @@ it('processes the same notification only once when it is delivered again', funct
     notify($payload)->assertOk()->assertContent('1|OK');
 
     expect($order->fresh()->status)->toBe(OrderStatus::Paid);
+});
+
+describe('the 付款成功 Email', function () {
+    beforeEach(fn () => Mail::fake());
+
+    it('queues an Email to the 顧客 once the 訂單 is 已付款', function () {
+        $order = pendingOrder();
+
+        notify(ecpayNotification(paymentAttempt($order)))->assertContent('1|OK');
+
+        Mail::assertQueuedCount(1);
+        Mail::assertQueued(OrderPaid::class, function (OrderPaid $mail) use ($order) {
+            $mail->assertHasSubject("焙日訂單 {$order->number} 付款成功")
+                ->assertSeeInHtml($order->number)
+                ->assertSeeInHtml('耶加雪菲 孔加 水洗')
+                ->assertSeeInHtml('NT$940');
+
+            return $mail->hasTo($this->customer->email) && $mail->order->is($order);
+        });
+    });
+
+    it('queues the Email only once when the same notification is delivered again', function () {
+        $payload = ecpayNotification(paymentAttempt(pendingOrder()));
+
+        notify($payload)->assertContent('1|OK');
+        notify($payload)->assertContent('1|OK');
+
+        Mail::assertQueuedCount(1);
+    });
+
+    it('queues no Email for a 付款失敗 notification or a 付款異常', function () {
+        notify(ecpayNotification(paymentAttempt(pendingOrder()), ['RtnCode' => '10100248', 'RtnMsg' => '拒絕交易']))
+            ->assertContent('1|OK');
+
+        $cancelled = pendingOrder();
+        $merchantTradeNo = paymentAttempt($cancelled);
+        $this->post(route('account.orders.cancel', $cancelled));
+        notify(ecpayNotification($merchantTradeNo, ['TradeNo' => '2611131405999999']))->assertContent('1|OK');
+
+        expect($cancelled->fresh()->status)->toBe(OrderStatus::PaymentException);
+        Mail::assertNothingQueued();
+    });
 });
 
 it('rejects a correctly signed notification whose amount differs from the payment', function () {
