@@ -44,6 +44,12 @@ class Product extends Model
     private const BAG_COLORS = ['#C6B193', '#BBA27F', '#A88F6E', '#CBB89B', '#8E765B'];
 
     /**
+     * 咖啡豆圖片在 disk 上的目錄。線上的 Worker 只提供這個目錄底下的檔案（ADR 0008）。
+     * 店家上傳的圖片直接放在這一層，種子資料的圖片放在子目錄。
+     */
+    public const IMAGE_DIRECTORY = 'products';
+
+    /**
      * 存放咖啡豆圖片的 disk，依環境設定（config/filesystems.php 的 product_images）。
      */
     public static function imageDisk(): string

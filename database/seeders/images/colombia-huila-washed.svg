@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <rect width="400" height="500" fill="#ECE6DC"/>
+  <ellipse cx="200" cy="392" rx="112" ry="10" fill="#26221D" opacity="0.12"/>
+  <rect x="100" y="116" width="200" height="268" rx="2" fill="#C6B193"/>
+  <rect x="100" y="116" width="200" height="32" rx="2" fill="#26221D" opacity="0.12"/>
+  <path d="M100 152h200" stroke="#26221D" stroke-opacity="0.08"/>
+  <path d="M112 116v268M288 116v268" stroke="#26221D" stroke-opacity="0.05"/>
+  <rect x="132" y="202" width="136" height="124" fill="#F8F5EF"/>
+  <text x="200" y="244" text-anchor="middle" font-family="'Noto Serif TC', 'Songti TC', serif" font-size="20" letter-spacing="4" fill="#26221D">焙日</text>
+  <path d="M192 258h16" stroke="#26221D"/>
+  <text x="200" y="284" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="11" letter-spacing="2.6" fill="#26221D">COLOMBIA</text>
+  <text x="200" y="304" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-size="10" letter-spacing="2" fill="#6B6157">中焙</text>
+</svg>

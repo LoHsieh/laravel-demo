@@ -5,6 +5,10 @@ use App\Models\FlavorNote;
 use App\Models\Product;
 use App\Models\Variant;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Storage;
+
+// 種子資料會把圖片放到咖啡豆圖片 disk 上，測試時不寫入真正的磁碟。
+beforeEach(fn () => Storage::fake(Product::imageDisk()));
 
 it('seeds enough 咖啡豆 to show off every filter on the list', function () {
     $this->seed(DatabaseSeeder::class);
@@ -21,6 +25,14 @@ it('seeds enough 咖啡豆 to show off every filter on the list', function () {
     $this->getJson('/beans?q=瓜地馬拉')
         ->assertOk()
         ->assertJsonPath('products.0.sold_out', true);
+});
+
+it('shows the seeded 咖啡豆 with their images from the image disk', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $url = Storage::disk(Product::imageDisk())->url('products/seed/yirgacheffe-konga-washed.svg');
+    $this->getJson('/beans?q=耶加雪菲')->assertJsonPath('products.0.image_url', $url);
+    Storage::disk(Product::imageDisk())->assertExists('products/seed/yirgacheffe-konga-washed.svg');
 });
 
 it('features a seeded 咖啡豆 on the home page', function () {

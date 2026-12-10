@@ -13,6 +13,7 @@
 </head>
 {{-- 後台沿用前台的色彩與字體（docs/design/README.md），版面以表格與表單為主 --}}
 <body class="min-h-screen bg-paper font-sans text-[15px] leading-[1.8] text-ink">
+    <x-demo-banner />
     <header class="border-b border-line">
         <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-10 gap-y-2 px-[clamp(16px,4vw,48px)] py-4">
             <a href="{{ route('admin.dashboard') }}" class="inline-flex min-h-11 items-baseline gap-3 text-ink no-underline">

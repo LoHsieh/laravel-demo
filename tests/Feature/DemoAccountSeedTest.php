@@ -2,7 +2,12 @@
 
 use App\Models\Admin;
 use App\Models\Customer;
+use App\Models\Product;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Storage;
+
+// 種子資料會把圖片放到咖啡豆圖片 disk 上，測試時不寫入真正的磁碟。
+beforeEach(fn () => Storage::fake(Product::imageDisk()));
 
 it('seeds a public 顧客 account that can sign in on the 前台 but not the 後台', function () {
     $this->seed(DatabaseSeeder::class);

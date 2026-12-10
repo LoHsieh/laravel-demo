@@ -19,6 +19,10 @@ docker compose up -d
 
 網站位於 <http://localhost:8000>。
 
+種子資料包含咖啡豆（圖片放到 `public` disk 的 `products/seed/`）、公開的測試帳號與數筆不同狀態的訂單。
+線上 demo 以 `DEMO_MODE=true` 在每次啟動時執行 `php artisan demo:reset`，重建資料庫並刪除店家上傳的圖片（ADR 0003）；
+本機要重置時，在 `.env` 設定 `DEMO_MODE=true` 後執行同一個指令。
+
 ## 測試
 
 Feature Test 使用 MySQL 的 `bairi_testing` 資料庫，並會讀取 `npm run build` 產生的資源。

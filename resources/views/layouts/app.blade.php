@@ -11,6 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-paper font-sans text-[15px] leading-[1.8] text-ink">
+    <x-demo-banner />
     <header class="border-b border-line">
         <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-10 gap-y-2 px-[clamp(16px,4vw,48px)] py-5 max-sm:py-3">
             <a href="{{ route('home') }}" class="inline-flex min-h-11 items-baseline gap-3 text-ink no-underline">

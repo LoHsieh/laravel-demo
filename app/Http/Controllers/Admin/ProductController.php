@@ -105,7 +105,7 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['image' => '今天的圖片上傳次數已達上限，請明天再試，或先不附圖片儲存。']);
         }
 
-        $path = $image->store('products', Product::imageDisk());
+        $path = $image->store(Product::IMAGE_DIRECTORY, Product::imageDisk());
 
         if ($path === false) {
             throw ValidationException::withMessages(['image' => '圖片上傳失敗，請稍後再試一次。']);

@@ -12,8 +12,12 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-php artisan migrate --force
-# 種子資料可重複執行，已存在的咖啡豆與規格不會重複建立。
-php artisan db:seed --force
+# demo 模式：每次啟動都重建資料庫並載入種子資料（ADR 0003）。這是刻意的行為，不是 bug。
+# 其他環境只更新資料庫結構，不動到資料。demo:reset 本身也會檢查 demo 模式，不會在其他環境清掉資料。
+if [ "$DEMO_MODE" = "true" ]; then
+    php artisan demo:reset
+else
+    php artisan migrate --force
+fi
 
 exec supervisord -c /etc/supervisord.conf

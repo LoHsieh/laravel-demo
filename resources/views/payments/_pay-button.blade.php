@@ -5,7 +5,7 @@
         <p role="alert" class="mb-4 text-sm text-accent">{{ $message }}</p>
     @enderror
     <button type="submit" class="flex min-h-14 w-full cursor-pointer items-center justify-center bg-ink text-[15px] tracking-[0.16em] text-paper">{{ $label ?? '前往綠界付款' }}</button>
-    <p class="mt-3 text-xs text-subtle">綠界測試環境，可使用測試卡號 4311-9511-1111-1111，有效期限填未來的月年，安全碼任意 3 碼，簡訊驗證碼 1234。</p>
+    <p class="mt-3 text-xs text-subtle">測試環境，可使用<x-ecpay-test-card /></p>
 </form>
 @if ($autoSubmit ?? false)
     <script>document.getElementById('start-payment').submit();</script>

@@ -30,6 +30,10 @@ services:
       - key: APP_FALLBACK_LOCALE
         value: en
 
+      # 公開的 demo：每次從休眠醒來都把資料重置回種子資料，並在所有頁面顯示 demo 提示列（ADR 0003）。
+      - key: DEMO_MODE
+        value: "true"
+
       # 容器檔案系統不會保留，log 直接輸出到 Render 的 log 面板。
       - key: LOG_CHANNEL
         value: stderr
