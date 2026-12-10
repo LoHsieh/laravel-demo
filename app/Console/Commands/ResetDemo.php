@@ -7,6 +7,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /**
  * 把 demo 資料重置回種子狀態（ADR 0003）。這是刻意的行為，不是 bug：容器每次啟動時執行，
@@ -43,9 +44,17 @@ class ResetDemo extends Command
     private function deleteUploadedImages(): void
     {
         $disk = Storage::disk(Product::imageDisk());
-        $uploads = $disk->files(Product::IMAGE_DIRECTORY);
 
-        $disk->delete($uploads);
+        // 清除失敗不擋住啟動：資料已經重置，留下的圖片只多佔儲存空間，下次重置時再刪。
+        try {
+            $uploads = $disk->files(Product::IMAGE_DIRECTORY);
+            $disk->delete($uploads);
+        } catch (Throwable $e) {
+            report($e);
+            $this->components->warn('無法刪除店家上傳的咖啡豆圖片：'.$e->getMessage());
+
+            return;
+        }
 
         $this->components->info('已刪除 '.count($uploads).' 張店家上傳的咖啡豆圖片。');
     }

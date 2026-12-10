@@ -4,6 +4,7 @@ use App\Models\Admin;
 use App\Models\Product;
 use App\Models\Variant;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -53,6 +54,19 @@ it('deletes images uploaded through the 後台 but keeps the seed images', funct
     $seeded = Product::whereNotNull('image')->get();
     expect($seeded)->not->toBeEmpty();
     $seeded->each(fn (Product $product) => $disk->assertExists($product->image));
+});
+
+it('still resets the data when the image service cannot be reached', function () {
+    config(['demo.enabled' => true]);
+    Product::factory()->create(['name' => '店家新增的咖啡豆']);
+    $unreachable = Mockery::mock(Filesystem::class);
+    $unreachable->shouldReceive('exists', 'put', 'files', 'delete')->andThrow(new RuntimeException('R2 無法連線'));
+    Storage::set(Product::imageDisk(), $unreachable);
+
+    $this->artisan('demo:reset')->assertSuccessful();
+
+    expect(Product::where('name', '店家新增的咖啡豆')->exists())->toBeFalse()
+        ->and(Product::where('name', '耶加雪菲 孔加 水洗')->exists())->toBeTrue();
 });
 
 function fakeImage(): UploadedFile

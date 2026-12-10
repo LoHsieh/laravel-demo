@@ -7,6 +7,7 @@ use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class ProductSeeder extends Seeder
 {
@@ -47,13 +48,19 @@ class ProductSeeder extends Seeder
     {
         $disk = Storage::disk(Product::imageDisk());
 
-        foreach (File::files(__DIR__.'/images') as $file) {
-            $path = self::IMAGE_DIRECTORY.'/'.$file->getFilename();
+        // 圖片服務連不上時照常載入其他種子資料：網站可以啟動，只是咖啡豆暫時顯示破圖。
+        try {
+            foreach (File::files(__DIR__.'/images') as $file) {
+                $path = self::IMAGE_DIRECTORY.'/'.$file->getFilename();
 
-            if (! $disk->exists($path)) {
-                // 明確指定類型：R2 依上傳時的 Content-Type 回應，類型不對的 SVG 在 <img> 中無法顯示。
-                $disk->put($path, $file->getContents(), ['mimetype' => 'image/svg+xml']);
+                if (! $disk->exists($path)) {
+                    // 明確指定類型：R2 依上傳時的 Content-Type 回應，類型不對的 SVG 在 <img> 中無法顯示。
+                    $disk->put($path, $file->getContents(), ['mimetype' => 'image/svg+xml']);
+                }
             }
+        } catch (Throwable $e) {
+            report($e);
+            $this->command?->warn('無法把種子資料的圖片放到圖片服務上：'.$e->getMessage());
         }
     }
 

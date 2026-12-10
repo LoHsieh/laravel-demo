@@ -12,7 +12,7 @@ return [
     |
     */
 
-    // 只認 true，與 docker/production/entrypoint.sh 的判斷一致，避免提示列顯示了卻沒有重置。
-    'enabled' => env('DEMO_MODE') === true,
+    // 提示列與重置（docker/production/entrypoint.sh 執行 demo:reset）都只看這個設定，兩者不會不一致。
+    'enabled' => (bool) env('DEMO_MODE', false),
 
 ];

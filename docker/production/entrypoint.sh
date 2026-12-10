@@ -12,12 +12,9 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+php artisan migrate --force
 # demo 模式：每次啟動都重建資料庫並載入種子資料（ADR 0003）。這是刻意的行為，不是 bug。
-# 其他環境只更新資料庫結構，不動到資料。demo:reset 本身也會檢查 demo 模式，不會在其他環境清掉資料。
-if [ "$DEMO_MODE" = "true" ]; then
-    php artisan demo:reset
-else
-    php artisan migrate --force
-fi
+# 是否為 demo 模式只由 config/demo.php 判斷；未啟用時這個指令不動到任何資料。
+php artisan demo:reset
 
 exec supervisord -c /etc/supervisord.conf
